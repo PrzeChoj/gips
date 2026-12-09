@@ -39,3 +39,4 @@ reference:
   - prepare_orthogonal_matrix
   - get_structure_constants
   - calculate_gamma_function
+  - sample_gips_precision
