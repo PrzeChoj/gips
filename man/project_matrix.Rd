@@ -49,7 +49,7 @@ of the supplied \code{S} without changing its normalization:
 \item If the mean is known to be zero and \code{S = crossprod(Z) / n}, the projection
 is the covariance MLE in the specified symmetry model, when that MLE exists.
 \item If \code{S = cov(Z)}, the projection retains the denominator \code{n - 1} used by
-\code{\link[stats:cov]{stats::cov()}}. For the full Gaussian likelihood maximized over both an
+\code{\link[stats:cor]{stats::cov()}}. For the full Gaussian likelihood maximized over both an
 unrestricted mean and a covariance matrix with the specified symmetry,
 the covariance MLE would be \code{(n - 1) / n * project_matrix(S, perm)}, when it exists.
 }

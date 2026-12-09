@@ -18,7 +18,7 @@
 
 \item{digits}{The number of decimal places used to round displayed posterior
 ratios and, when \code{log_value = TRUE}, the unnormalized log-posterior.
-It can be negative. Defaults to \code{3}. Passed to \code{\link[base:round]{base::round()}}.}
+It can be negative. Defaults to \code{3}. Passed to \code{\link[base:Round]{base::round()}}.}
 
 \item{compare_to_original}{A logical. Whether to print how many
 times more likely the current permutation is compared to:
