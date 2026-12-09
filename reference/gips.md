@@ -297,6 +297,6 @@ summary(g_map)
 #>  67
 #> 
 #> Optimization time:
-#>  0.0288775 secs
+#>  0.01962924 secs
 plot(g_map, type = "both", logarithmic_x = TRUE)
 ```

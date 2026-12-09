@@ -1,5 +1,12 @@
 # Changelog
 
+## gips 1.3.1.9000
+
+- New
+  [`sample_gips_precision()`](https://przechoj.github.io/gips/reference/sample_gips_precision.md)
+  draws a precision matrix from the prior for a specified cyclic
+  permutation group and hyperparameters `delta` and `D`.
+
 ## gips 1.3.1
 
 CRAN release: 2026-11-08

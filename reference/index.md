@@ -102,3 +102,5 @@ Functions for internal calculations
   : Get Structure Constants
 - [`calculate_gamma_function()`](https://przechoj.github.io/gips/reference/calculate_gamma_function.md)
   : Calculate Gamma function
+- [`sample_gips_precision()`](https://przechoj.github.io/gips/reference/sample_gips_precision.md)
+  : Sample a permutation-invariant precision matrix
