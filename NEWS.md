@@ -1,5 +1,7 @@
 # gips 1.3.1.9000
 
+### Update to functions
+
 * New `sample_gips_precision()` draws a precision matrix from the prior for a
   specified cyclic permutation group and hyperparameters `delta` and `D`.
 
