@@ -406,7 +406,7 @@ unclass(summary(g_map))
 #> [1] 9
 #> 
 #> $whole_optimization_time
-#> Time difference of 0.002441406 secs
+#> Time difference of 0.004144669 secs
 #> 
 #> $log_posteriori_calls_after_best
 #> [1] 6
@@ -465,7 +465,7 @@ summary(g_map2)
 #>  46
 #> 
 #> Optimization time:
-#>  0.009975672 secs
+#>  0.0182066 secs
 #> 
 #> Posterior calculations after first reaching the best value:
 #>  21
