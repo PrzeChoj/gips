@@ -14,7 +14,8 @@ but it will be interpreted as the underlying \code{gips_perm}.}
 \item{perm_size}{Size of a permutation.
 Required if \code{perm} is neither \code{gips_perm} nor \code{gips}.}
 
-\item{basis}{A matrix with basis vectors in COLUMNS; identity by default.}
+\item{basis}{\code{NULL} for the standard basis, or a square matrix of numbers of
+the same size as the permutation. Its columns must be orthonormal.}
 }
 \value{
 A square matrix of size \code{perm_size} by \code{perm_size} with

@@ -25,7 +25,8 @@
 #'     but it will be interpreted as the underlying `gips_perm`.
 #' @param perm_size Size of a permutation.
 #'     Required if `perm` is neither `gips_perm` nor `gips`.
-#' @param basis A matrix with basis vectors in COLUMNS; identity by default.
+#' @param basis `NULL` for the standard basis, or a square matrix of numbers of
+#'     the same size as the permutation. Its columns must be orthonormal.
 #' @returns A square matrix of size `perm_size` by `perm_size` with
 #'     columns from vector elements \eqn{v_k^{(c)}}{v_k^(c)} according to
 #'     [Theorem 6 from references](https://arxiv.org/abs/2004.03503).
@@ -69,6 +70,22 @@ prepare_orthogonal_matrix <- function(perm, perm_size = NULL, basis = NULL) {
   if (is.null(basis)) {
     return(prepare_orthogonal_matrix_default_fast_(perm))
   }
+
+  p <- attr(perm, "size")
+  if (!is.matrix(basis) || any(dim(basis) != p)) {
+    rlang::abort(paste0("`basis` must be a ", p, " x ", p, " matrix."))
+  }
+  if (!is.numeric(basis) || is.complex(basis) || any(!is.finite(basis))) {
+    rlang::abort("`basis` must contain only finite real numbers.")
+  }
+  gram <- crossprod(basis)
+  if (!isTRUE(all(abs(gram - diag(p)) <= sqrt(.Machine$double.eps)))) {
+    rlang::abort("The columns of `basis` must be orthonormal.")
+  }
+  if (p <= 1) {
+    return(basis)
+  }
+
   v_object <- lapply(perm, function(subcycle) {
     get_v_matrix_for_subcycle(subcycle, basis)
   })

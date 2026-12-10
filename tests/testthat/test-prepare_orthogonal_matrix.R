@@ -159,6 +159,39 @@ test_that("prepare_orthogonal_matrix requires complete permutations for either b
   }
 })
 
+test_that("prepare_orthogonal_matrix checks the size and entries of a supplied basis", {
+  perm <- gips_perm("(1,2)", 2)
+  for (basis in list(diag(3), matrix(0, 3, 2), c(1, 0))) {
+    expect_error(prepare_orthogonal_matrix(perm, basis = basis), "2 x 2 matrix")
+  }
+  for (value in list(NA_real_, NaN, Inf, 1i, "one")) {
+    expect_error(prepare_orthogonal_matrix(perm, basis = matrix(value, 2, 2)),
+                 "finite real numbers")
+  }
+})
+
+test_that("prepare_orthogonal_matrix requires orthonormal basis columns", {
+  perm <- gips_perm("(1,2)", 2)
+  reflection <- diag(c(-1, 1))
+  rotation <- matrix(c(1, 1, -1, 1), 2) / sqrt(2)
+  for (basis in list(reflection, rotation)) {
+    expect_equal(prepare_orthogonal_matrix(perm, basis = basis),
+                 basis %*% prepare_orthogonal_matrix(perm))
+  }
+
+  repeated_column <- cbind(c(1, 0), c(1, 0))
+  for (basis in list(diag(c(2, 1)), repeated_column)) {
+    expect_error(prepare_orthogonal_matrix(perm, basis = basis), "orthonormal")
+  }
+})
+
+test_that("supplied bases of sizes zero and one retain their matrix dimensions", {
+  expect_equal(prepare_orthogonal_matrix(gips_perm(permutations::nullword, 0), basis = diag(0)),
+               diag(0))
+  expect_equal(prepare_orthogonal_matrix(gips_perm("()", 1), basis = matrix(-1)),
+               matrix(-1))
+})
+
 test_that("default fast path agrees with the identity-basis implementation", {
   perms <- list(
     gips_perm("()", 5),
