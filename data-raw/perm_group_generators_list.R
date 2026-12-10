@@ -117,7 +117,7 @@ perm_group_generators_7 <- get_perm_group_generators(7) # 0.2 secs
 perm_group_generators_8 <- get_perm_group_generators(8) # 1.5 secs
 perm_group_generators_9 <- get_perm_group_generators(9) # 12.7 secs
 perm_group_generators_10 <- get_perm_group_generators(10) # 2.2 mins
-# perm_group_generators_11 <- get_perm_group_generators(11) # Takes > 40 GB of RAM; see ISSUE#21 **"BF" optimization**
+# perm_group_generators_11 <- get_perm_group_generators(11) # Takes > 40 GB of RAM; see ISSUE#21 **"BF" optimization** and ISSUE#129
 
 perm_group_generators_list <- list(
   perm_group_generators_3,
