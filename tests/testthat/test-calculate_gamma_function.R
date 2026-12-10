@@ -68,6 +68,14 @@ test_that("calculate_gamma_function returns Inf and warning when integral diverg
   expect_true(is.infinite(out))
 })
 
+test_that("calculate_gamma_function is finite one double above the convergence boundary", {
+  lambda <- 0.5 + .Machine$double.eps / 2
+  expected <- sqrt(2 * pi) * gamma(lambda) * gamma(lambda - 0.5)
+
+  expect_silent(value <- calculate_gamma_function(gips_perm("()", 2), lambda))
+  expect_equal(value, expected, tolerance = 1e-12)
+})
+
 test_that("calculate_G_part returns the expected value when L is 1", {
   delta <- 3
   number_of_observations <- 10

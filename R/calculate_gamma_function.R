@@ -91,7 +91,7 @@ calculate_gamma_function <- function(perm, lambda) {
 #'
 #' @noRd
 calculate_log_gamma_omega <- function(lambda, dim_omega_i, r_i, d_i) {
-  if ((lambda + 1) * r_i <= dim_omega_i) { # equivalent to lambda <= dim_omega_i / r_i - 1
+  if (lambda <= (r_i - 1) * d_i / 2) {
     rlang::warn(c("Gamma integral is divergent for the given lambda value and structure constants.",
       "i" = paste0(
         "Gamma(lambda = ", lambda,
