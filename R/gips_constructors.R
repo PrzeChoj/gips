@@ -458,9 +458,9 @@ check_number_of_observations <- function(number_of_observations,
     ))
   }
 
-  minimum_number_of_observations <- if (identical(was_mean_estimated, TRUE)) 2 else 1
+  minimum_number_of_observations <- if (isTRUE(was_mean_estimated)) 2 else 1
   if (number_of_observations < minimum_number_of_observations) {
-    if (identical(was_mean_estimated, TRUE)) {
+    if (isTRUE(was_mean_estimated)) {
       return(c(
         "i" = "`number_of_observations` must be at least 2 when `was_mean_estimated` is `TRUE`.",
         "x" = paste0(

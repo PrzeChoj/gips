@@ -72,6 +72,11 @@ test_that("gips() requires enough observations after mean estimation", {
   ))
   expect_match(conditionMessage(n_error), "`number_of_observations` must be at least 2", fixed = TRUE)
   expect_match(conditionMessage(n_error), "`was_mean_estimated == TRUE`", fixed = TRUE)
+
+  expect_error(gips(diag(2), 1, was_mean_estimated = c(centered = TRUE)),
+               "must be at least 2 when `was_mean_estimated` is `TRUE`", fixed = TRUE)
+  expect_silent(gips(diag(2), 2, was_mean_estimated = c(centered = TRUE)))
+  expect_silent(gips(diag(2), 1, was_mean_estimated = c(centered = FALSE)))
 })
 
 test_that("new_gips() works or throws an erron on wrong arguments", {
