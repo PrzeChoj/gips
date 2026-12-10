@@ -55,6 +55,16 @@ test_that("the log posterior handles integer inputs whose product exceeds the in
   expect_identical(log_weight, log_posteriori_of_gips(double_model))
 })
 
+test_that("the log posterior is finite at the first double above delta = 1", {
+  delta <- 1 + .Machine$double.eps
+  g <- gips(diag(6), 12, perm = "(1,2,3)(4,5,6)", delta = delta)
+
+  # With n_eff = 11, the prior Gamma arguments are delta/2 and (delta+1)/2
+  # in the real block, and delta-1 and delta in the complex block.
+  expect_silent(log_weight <- log_posteriori_of_gips(g))
+  expect_equal(log_weight, -77.87617116644986, tolerance = 1e-12)
+})
+
 test_that("log_posteriori_of_gips matches the p=5 closed-form integral ratio", {
   # Chojecki et al., "A new class of colored Gaussian graphical models with
   # explicit normalizing constants", arXiv:2601.16945.

@@ -121,14 +121,16 @@ calculate_G_part <- function(structure_constants, delta, number_of_observations)
   k <- structure_constants[["k"]]
   r <- structure_constants[["r"]]
   d <- structure_constants[["d"]]
-  dim_omega <- structure_constants[["dim_omega"]]
 
-  lambda_prior <- k * (delta - 2) / 2 + dim_omega / r
-  lambda_posterior <- lambda_prior + k * number_of_observations / 2
+  # those two are vectors:
+  # lambda_prior = k * (delta - 2) / 2 + dim_omega / r
+  # lambda_posterior = lambda_prior + k * number_of_observations / 2
+  # For either lambda, divergence occurs when any: (lambda + 1) * r <= dim_omega,
+  # equivalently when the smallest Gamma argument, lambda - (r - 1) * d / 2, is <= 0.
+  min_prior_arg <- ifelse(k == 1, delta / 2, delta - 1)
+  min_posterior_arg <- min_prior_arg + (k / 2) * number_of_observations
 
-  divergent <- (lambda_prior + 1) * r <= dim_omega |
-    (lambda_posterior + 1) * r <= dim_omega
-  if (any(divergent)) {
+  if (any(min_prior_arg <= 0 | min_posterior_arg <= 0)) {
     stop(
       paste0(
         "Gamma integral divergence detected while calculating the G part. ",
@@ -142,10 +144,10 @@ calculate_G_part <- function(structure_constants, delta, number_of_observations)
 
   out <- 0
   for (i in seq_len(L)) {
-    offsets <- (0:(-(r[i] - 1))) * d[i] / 2
+    offsets <- (seq_len(r[i]) - 1) * d[i] / 2
     gamma_values <- lgamma(c(
-      lambda_posterior[i] + offsets,
-      lambda_prior[i] + offsets
+      min_posterior_arg[i] + offsets,
+      min_prior_arg[i] + offsets
     ))
     block_indices <- seq_len(r[i])
 
