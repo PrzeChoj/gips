@@ -2,6 +2,8 @@
 
 ## gips 1.3.1.9000
 
+#### Update to functions
+
 - New
   [`sample_gips_precision()`](https://przechoj.github.io/gips/reference/sample_gips_precision.md)
   draws a precision matrix from the prior for a specified cyclic
