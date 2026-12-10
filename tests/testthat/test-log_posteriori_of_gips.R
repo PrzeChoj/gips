@@ -45,6 +45,16 @@ test_that("log_posteriori_of_gips returns proper values", {
   )
 })
 
+test_that("the log posterior handles integer inputs whose product exceeds the integer range", {
+  S <- diag(c(50000L, 40000L))
+  integer_model <- gips(S, 50000L, was_mean_estimated = FALSE)
+  double_model <- gips(S, 50000, was_mean_estimated = FALSE)
+
+  log_weight <- log_posteriori_of_gips(integer_model)
+  expect_true(is.finite(log_weight))
+  expect_identical(log_weight, log_posteriori_of_gips(double_model))
+})
+
 test_that("log_posteriori_of_gips matches the p=5 closed-form integral ratio", {
   # Chojecki et al., "A new class of colored Gaussian graphical models with
   # explicit normalizing constants", arXiv:2601.16945.

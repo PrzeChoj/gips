@@ -128,7 +128,9 @@ log_posteriori_of_perm <- function(perm_proposal, S, number_of_observations,
     return(sum(log_values))
   }
 
-  U <- S * number_of_observations # in the paper there is U everywhere instead of S, so it is easier to use U matrix in the code
+  # Use double arithmetic
+  number_of_observations <- as.double(number_of_observations)
+  U <- S * number_of_observations
   perm_size <- dim(S)[1]
 
   if (!inherits(perm_proposal, "gips_perm")) {
