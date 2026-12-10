@@ -25,7 +25,8 @@ prepare_orthogonal_matrix(perm, perm_size = NULL, basis = NULL)
 
 - basis:
 
-  A matrix with basis vectors in COLUMNS; identity by default.
+  `NULL` for the standard basis, or a square matrix of numbers of the
+  same size as the permutation. Its columns must be orthonormal.
 
 ## Value
 
