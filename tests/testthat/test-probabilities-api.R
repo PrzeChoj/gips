@@ -33,6 +33,26 @@ test_that("new MH and BF probabilities identify their method and scope", {
   }
 })
 
+test_that("MH announces probability calculation once without a second progress bar", {
+  g <- gips(diag(5), 10)
+  run_mh <- function(show_progress_bar, return_probabilities = TRUE) {
+    withr::with_seed(1, find_MAP(g,
+      optimizer = "MH", max_iter = 3, save_all_perms = TRUE,
+      return_probabilities = return_probabilities, show_progress_bar = show_progress_bar
+    ))
+  }
+
+  output <- capture.output(messages <- capture_messages(fit <- run_mh(TRUE)))
+  expect_length(output, 1L)
+  expect_identical(trimws(messages), "Calculating posterior probabilities...")
+  expect_silent(quiet <- run_mh(FALSE))
+  expect_identical(get_probabilities_from_gips(fit), get_probabilities_from_gips(quiet))
+
+  output <- capture.output(messages <- capture_messages(run_mh(TRUE, return_probabilities = FALSE)))
+  expect_length(output, 1L)
+  expect_length(messages, 0L)
+})
+
 test_that("legacy MH probabilities warn and are returned unchanged", {
   fit <- probabilities_api_as_legacy(probabilities_api_fit())
   old_probabilities <- c("()" = 0.8, "(1,2)" = 0.2)

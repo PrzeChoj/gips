@@ -5,12 +5,11 @@
 #'
 #' @param perms A nonempty list of `gips_perm` objects of the same size.
 #' @param log_weights Finite log posterior weights aligned with `perms`.
-#' @param show_progress_bar A boolean. Indicate whether or not to show the progress bar.
 #'
 #' @returns A decreasing named numeric vector of probabilities normalized over
 #' the supplied groups. Names are character representations of group generators.
 #' @noRd
-calculate_visited_probabilities <- function(perms, log_weights, show_progress_bar = FALSE) {
+calculate_visited_probabilities <- function(perms, log_weights) {
   if (!is.list(perms) || length(perms) == 0L) {
     rlang::abort("`perms` must be a nonempty list of `gips_perm` objects.")
   }
@@ -18,10 +17,6 @@ calculate_visited_probabilities <- function(perms, log_weights, show_progress_ba
       !is.null(dim(log_weights)) || length(log_weights) != length(perms) ||
       any(!is.finite(log_weights))) {
     rlang::abort("`log_weights` must be a finite numeric vector with one value per permutation.")
-  }
-  if (!is.logical(show_progress_bar) || length(show_progress_bar) != 1L ||
-      is.na(show_progress_bar)) {
-    rlang::abort("`show_progress_bar` must be TRUE or FALSE.")
   }
 
   # Check basic metadata and common size before validating cycles and building keys.
@@ -46,16 +41,7 @@ calculate_visited_probabilities <- function(perms, log_weights, show_progress_ba
   perms <- perms[first_permutations]
   log_weights <- log_weights[first_permutations]
 
-  if (show_progress_bar) {
-    progressBar <- utils::txtProgressBar(min = 0, max = length(perms), initial = 0)
-    on.exit(close(progressBar), add = TRUE)
-  }
-  group_representatives <- lapply(seq_along(perms), function(i) {
-    if (show_progress_bar) {
-      utils::setTxtProgressBar(progressBar, i)
-    }
-    get_group_representative(perms[[i]])
-  })
+  group_representatives <- lapply(perms, get_group_representative)
   group_keys <- vapply(group_representatives, get_permutation_key, character(1))
   first_groups <- !duplicated(group_keys)
 

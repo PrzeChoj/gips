@@ -916,10 +916,7 @@ check_find_MAP_arguments <- function(S, number_of_observations, max_iter, start_
       "x" = "You provided `return_probabilities == TRUE` and `save_all_perms == FALSE`!",
       "i" = "Did you want to set `save_all_perms = TRUE`?",
       "i" = "Did you want to set `return_probabilities = FALSE`?",
-      "!" = paste0(
-        "Remember that setting `return_probabilities == TRUE` can be computationally costly",
-        ifelse(show_progress_bar, " and second progress bar will be shown.", ".")
-      )
+      "!" = "Remember that setting `return_probabilities == TRUE` can be computationally costly."
     ))
   }
   

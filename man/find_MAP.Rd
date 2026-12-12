@@ -37,9 +37,9 @@ section below for more details.}
 Indicate whether or not to show the progress bar:
 \itemize{
 \item When \code{max_iter} is infinite, \code{show_progress_bar} has to be \code{FALSE};
-\item When \code{return_probabilities = TRUE}, an additional progress bar shows
-probability calculation. For BF with \verb{perm size <= 10}, it tracks
-preparation of probability names.
+\item When \code{return_probabilities = TRUE}, MH displays a message before
+calculating posterior probabilities. BF shows a second progress bar,
+which tracks preparation of probability names for \verb{perm size <= 10}.
 }}
 
 \item{save_all_perms}{A boolean. \code{TRUE} indicates saving

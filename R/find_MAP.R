@@ -77,9 +77,9 @@
 #' @param show_progress_bar A boolean.
 #'     Indicate whether or not to show the progress bar:
 #'   * When `max_iter` is infinite, `show_progress_bar` has to be `FALSE`;
-#'   * When `return_probabilities = TRUE`, an additional progress bar shows
-#'       probability calculation. For BF with `perm size <= 10`, it tracks
-#'       preparation of probability names.
+#'   * When `return_probabilities = TRUE`, MH displays a message before
+#'       calculating posterior probabilities. BF shows a second progress bar,
+#'       which tracks preparation of probability names for `perm size <= 10`.
 #' @param save_all_perms A boolean. `TRUE` indicates saving
 #'     a list of all permutations visited during optimization.
 #'     This can be useful sometimes but needs a lot more RAM.
@@ -294,12 +294,14 @@ find_MAP <- function(g, max_iter = NA, optimizer = NA,
     all(optimization_info[["optimization_algorithm_used"]] %in%
       c("Metropolis_Hastings", "hill_climbing")) &&
     !all(is.na(optimization_info[["visited_perms"]]))) {
+    if (show_progress_bar) {
+      rlang::inform("Calculating posterior probabilities...")
+    }
     probability_start_time <- Sys.time()
     log_weights <- restore_visited_log_weights(g_out)
     optimization_info[["visited_log_posteriori_values"]] <- log_weights
     optimization_info[["post_probabilities"]] <- calculate_visited_probabilities(
-      optimization_info[["visited_perms"]], log_weights,
-      show_progress_bar = show_progress_bar
+      optimization_info[["visited_perms"]], log_weights
     )
     optimization_info[["post_probabilities_method"]] <- "posterior_weights"
     optimization_info[["post_probabilities_scope"]] <- "visited_groups"
