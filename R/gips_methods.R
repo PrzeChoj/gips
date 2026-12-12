@@ -363,16 +363,10 @@ summary.gips <- function(object, ...) {
   chol_S <- NULL
   chol_projected <- NULL
   if (edited_number_of_observations >= ncol(attr(object, "S"))) {
-    chol_S <- tryCatch(
-      chol(attr(object, "S"), pivot = FALSE),
-      error = function(e) NULL
-    )
+    chol_S <- chol_if_positive_definite(attr(object, "S"))
     if (!is.null(chol_S)) {
       projected_cov <- project_matrix(attr(object, "S"), object[[1]])
-      chol_projected <- tryCatch(
-        chol(projected_cov, pivot = FALSE),
-        error = function(e) NULL
-      )
+      chol_projected <- chol_if_positive_definite(projected_cov)
     }
   }
 
@@ -838,6 +832,9 @@ get_n0_from_perm <- function(g_perm, was_mean_estimated) {
 #' `was_mean_estimated = TRUE`; see `summary(g)$n0`.
 #' Meeting this threshold does not guarantee availability for a particular `S`:
 #' its projection must also be numerically positive definite.
+#' After Cholesky factorization, the columns of the factor are scaled to
+#' unit length for the rank check. The squared reciprocal condition estimate
+#' of the scaled factor must exceed `p * .Machine$double.eps`.
 #' See `summary(g)$MLE_available` for the result of these checks.
 #'
 #' @section Multi-sample:
@@ -938,10 +935,7 @@ logLik.gips <- function(object, ...) {
 
     log_L_S <- 0
     for (i in seq_len(G)) {
-      projected_chol <- tryCatch(
-        chol(projected_covs[[i]], pivot = FALSE),
-        error = function(e) NULL
-      )
+      projected_chol <- chol_if_positive_definite(projected_covs[[i]])
       if (is.null(projected_chol)) {
         rlang::warn(c(
           "A projected matrix for one of the groups is not numerically positive definite.",
@@ -982,14 +976,10 @@ logLik.gips <- function(object, ...) {
   }
 
   projected_cov <- project_matrix(original_cov, object[[1]])
-  projected_chol <- tryCatch(
-    chol(projected_cov, pivot = FALSE),
-    error = function(e) NULL
-  )
+  projected_chol <- chol_if_positive_definite(projected_cov)
   if (is.null(projected_chol)) {
     rlang::warn(c(
       "The projected matrix is not numerically positive definite.",
-      "x" = "Its Cholesky factorization could not be computed.",
       "i" = paste0("Reciprocal condition number = ", rcond(projected_cov), ".")
     ), class = "singular_matrix")
 

@@ -47,6 +47,14 @@ test_that("a complex block preserves its imaginary entries under scaling", {
   expect_silent(chol(scaled))
 })
 
+test_that("a rank-one prior is rejected before sampling", {
+  D <- matrix(c(2, 4, 4, 8), 2)
+  expect_error(
+    withr::with_seed(514, sample_gips_precision("()", D = D)),
+    "positive-definite matrix"
+  )
+})
+
 test_that("a numerically singular draw is reported", {
   expect_error(
     withr::with_seed(23, sample_gips_precision("(1,2,3)", 1 + 1e-10, diag(3))),

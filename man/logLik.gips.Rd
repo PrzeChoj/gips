@@ -39,6 +39,9 @@ Here, \code{n0} is the number of permutation cycles, increased by one when
 \code{was_mean_estimated = TRUE}; see \code{summary(g)$n0}.
 Meeting this threshold does not guarantee availability for a particular \code{S}:
 its projection must also be numerically positive definite.
+After Cholesky factorization, the columns of the factor are scaled to
+unit length for the rank check. The squared reciprocal condition estimate
+of the scaled factor must exceed \code{p * .Machine$double.eps}.
 See \code{summary(g)$MLE_available} for the result of these checks.
 }
 

@@ -34,6 +34,8 @@
 #'     a symmetric, positive-definite matrix of the same size as `S` for
 #'     single-sample input, or a list of such matrices (one per matrix in `S`)
 #'     for multi-sample input. List elements cannot be `NULL`.
+#'     Each matrix must pass the numerical positive-definiteness check
+#'     described in [logLik.gips()].
 #'     When `NULL`, defaults are derived from the data separately for each sample.
 #'     For more details, see the **Hyperparameters** and **Multi-sample**
 #'     sections below.
@@ -711,7 +713,7 @@ check_D_matrix <- function(D_matrix, p) {
   if (!(is.null(D_matrix) || is.positive.definite.matrix(D_matrix))) {
     return(c(
       "i" = "`D_matrix` must either be `NULL` or a positive-definite matrix.",
-      "x" = "You provided `D_matrix` as a matrix, but a non-positive-definite one."
+      "x" = "The supplied `D_matrix` is not numerically positive definite."
     ))
   }
 

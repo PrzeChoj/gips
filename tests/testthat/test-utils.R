@@ -51,15 +51,25 @@ test_that("PSD validation uses entry scale rather than eigenvalue scale", {
   }
 })
 
-test_that("positive definiteness does not impose a relative eigenvalue cutoff", {
+test_that("positive definiteness distinguishes dependence from unequal variances", {
   for (scale in c(1e-12, 1, 1e12)) {
     expect_true(is.positive.definite.matrix(diag(c(1, 1e-12)) * scale))
+    expect_true(is.positive.definite.matrix(diag(c(1, 1e-20)) * scale))
+    expect_true(is.positive.definite.matrix((matrix(1, 2, 2) + diag(1e-12, 2)) * scale))
+    expect_false(is.positive.definite.matrix(matrix(c(2, 4, 4, 8), 2) * scale))
     expect_false(is.positive.definite.matrix(diag(c(1, 0)) * scale))
     expect_false(is.positive.definite.matrix(diag(c(1, -1e-12)) * scale))
     expect_true(is.positive.definite.matrix(matrix(c(2, 1, 1, 2), 2) * scale))
     expect_false(is.positive.definite.matrix(matrix(1, 2, 2) * scale))
   }
   expect_false(is.positive.definite.matrix(matrix(0, 2, 2)))
+})
+
+test_that("a successful Cholesky factorization can still be numerically singular", {
+  rho <- 1 - .Machine$double.eps
+  A <- matrix(c(1, rho, rho, 1), 2)
+  expect_silent(chol(A))
+  expect_false(is.positive.definite.matrix(A))
 })
 
 test_that("is_scalar_identity_matrix requires exact scalar structure", {

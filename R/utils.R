@@ -54,20 +54,27 @@ is.positive.semi.definite.matrix <- function(
   return(all(eigenvalues >= -tolerance * max(abs(matrix_of_interest))))
 }
 
-#' Check positive definiteness of a previously validated symmetric matrix
-#'
-#' Cholesky tests factorization without imposing a minimum relative eigenvalue.
-#' Matrix type, dimensions, finiteness and symmetry must be checked by callers.
-#'
-#' @noRd
+# Return the original factor for log determinants, or NULL for a numerically
+# singular or indefinite matrix. Roundoff can let chol() succeed at rank < p.
+chol_if_positive_definite <- function(x) {
+  R <- tryCatch(chol(x, pivot = FALSE), error = function(e) NULL)
+  if (is.null(R) || any(!is.finite(diag(R)))) {
+    return(NULL)
+  }
+
+  # Normalize columns so unequal variances alone do not imply dependence.
+  # Squared reciprocal conditioning of this factor estimates that of the
+  # correlation matrix. rcond() uses the 1-norm, so this is a heuristic.
+  p <- nrow(x)
+  scaled <- R / rep(sqrt(diag(x)), each = p)
+  if (!isTRUE(rcond(scaled, triangular = TRUE)^2 > p * .Machine$double.eps)) {
+    return(NULL)
+  }
+  R
+}
+
 is.positive.definite.matrix <- function(matrix_of_interest) {
-  tryCatch(
-    {
-      chol(matrix_of_interest, pivot = FALSE)
-      TRUE
-    },
-    error = function(e) FALSE
-  )
+  !is.null(chol_if_positive_definite(matrix_of_interest))
 }
 
 is_scalar_identity_matrix <- function(matrix_of_interest) {

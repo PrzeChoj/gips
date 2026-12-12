@@ -369,6 +369,15 @@ test_that("summary() requires positive definite fitted projections in every grou
 })
 
 
+test_that("proportional columns in a later sample affect the projected MLE", {
+  S <- list(diag(2), matrix(c(2, 4, 4, 8), 2))
+  g <- gips(S, c(5, 5))
+  expect_warning(expect_equal(logLik(g), -Inf), "Group 2", class = "singular_matrix")
+  expect_false(summary(g)$MLE_available)
+  expect_true(summary(gips(S, c(5, 5), perm = "(12)"))$MLE_available)
+})
+
+
 test_that("summary() displays correct degrees of freedom for multi-sample with different group sizes", {
   # Regression test for bug where degrees of freedom only considered first group
   S1 <- diag(3)

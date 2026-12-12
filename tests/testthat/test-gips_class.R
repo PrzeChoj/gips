@@ -1112,6 +1112,28 @@ test_that("summary.gips() applies the mean correction once at the identity bound
   expect_null(result$likelihood_ratio_test_p_value)
 })
 
+test_that("proportional columns preclude the full MLE and LRT at either scale", {
+  x <- c(-2, 0, 0, 0, 2)
+  S <- cov(cbind(x, y = 2 * x))
+  # chol(S) can succeed despite exact dependence, while chol(S / 2) fails.
+  for (A in list(S, S / 2)) {
+    g <- gips(A, 5)
+    expect_warning(expect_equal(logLik(g), -Inf), class = "singular_matrix")
+    result <- summary(g)
+    expect_false(result$MLE_available)
+    expect_equal(result$AIC, Inf)
+    expect_equal(result$BIC, Inf)
+
+    # The swap gives a full-rank projection, but the unrestricted fit is missing.
+    swap <- summary(gips(A, 5, perm = "(12)"))
+    expect_true(swap$MLE_available)
+    expect_true(is.finite(swap$AIC))
+    expect_null(swap$likelihood_ratio_test_statistics)
+    expect_null(swap$likelihood_ratio_test_p_value)
+    expect_error(gips(diag(2), 5, D_matrix = A), "positive-definite matrix")
+  }
+})
+
 test_that("summary.gips() leaves the LRT unavailable when only the projection is PD", {
   g <- gips(diag(c(1, 0)), 10, perm = "(1,2)", was_mean_estimated = FALSE)
   result <- summary(g)

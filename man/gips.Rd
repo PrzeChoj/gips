@@ -62,6 +62,8 @@ per matrix in \code{S}; see the \strong{Multi-sample} section below.}
 a symmetric, positive-definite matrix of the same size as \code{S} for
 single-sample input, or a list of such matrices (one per matrix in \code{S})
 for multi-sample input. List elements cannot be \code{NULL}.
+Each matrix must pass the numerical positive-definiteness check
+described in \code{\link[=logLik.gips]{logLik.gips()}}.
 When \code{NULL}, defaults are derived from the data separately for each sample.
 For more details, see the \strong{Hyperparameters} and \strong{Multi-sample}
 sections below.}
