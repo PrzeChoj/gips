@@ -143,7 +143,7 @@ prepare_orthogonal_matrix_default_fast_ <- function(perm) {
     feature_matrix[, 1], feature_matrix[, 2],
     feature_matrix[, 3]
   )
-  v_matrix[, sorting_indices]
+  v_matrix[, sorting_indices, drop = FALSE]
 }
 
 #' Get V matrix

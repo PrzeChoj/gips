@@ -194,6 +194,7 @@ test_that("supplied bases of sizes zero and one retain their matrix dimensions",
 
 test_that("default fast path agrees with the identity-basis implementation", {
   perms <- list(
+    gips_perm("()", 1),
     gips_perm("()", 5),
     gips_perm("(1,2)", 5),
     gips_perm("(1,2,3)(4,5)", 6),
