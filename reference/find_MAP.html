@@ -100,9 +100,9 @@ section below for more details.</p></dd>
 <dt id="arg-show-progress-bar">show_progress_bar<a class="anchor" aria-label="anchor" href="#arg-show-progress-bar"></a></dt>
 <dd><p>A boolean.
 Indicate whether or not to show the progress bar:</p><ul><li><p>When <code>max_iter</code> is infinite, <code>show_progress_bar</code> has to be <code>FALSE</code>;</p></li>
-<li><p>When <code>return_probabilities = TRUE</code>, an additional progress bar shows
-probability calculation. For BF with <code>perm size &lt;= 10</code>, it tracks
-preparation of probability names.</p></li>
+<li><p>When <code>return_probabilities = TRUE</code>, MH displays a message before
+calculating posterior probabilities. BF shows a second progress bar,
+which tracks preparation of probability names for <code>perm size &lt;= 10</code>.</p></li>
 </ul></dd>
 
 
@@ -329,7 +329,7 @@ the math behind the <code>gips</code> package.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  67</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Optimization time:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.04095817 secs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.03316808 secs</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -8,7 +8,7 @@ positive-definite cone is proportional to
 ## Usage
 
 ``` r
-sample_gips_precision(perm, delta, D)
+sample_gips_precision(perm, delta = 3, D = diag(p))
 ```
 
 ## Arguments
@@ -22,13 +22,16 @@ sample_gips_precision(perm, delta, D)
 
 - delta:
 
-  A finite scalar greater than 1.
+  A finite scalar greater than 1. Defaults to `3`.
 
 - D:
 
   A symmetric positive-definite matrix of dimension at least 2,
   corresponding to `D_matrix` in
   [`gips()`](https://przechoj.github.io/gips/reference/gips.md).
+  Defaults to `diag(p)`, where `p` is the size of `perm`. For the
+  identity or to include trailing fixed points, use
+  `gips_perm(perm, size = p)` or supply `D` explicitly.
 
 ## Value
 
@@ -40,6 +43,12 @@ the smallest eigenvalue of the draw is at most
 ## Examples
 
 ``` r
-K <- sample_gips_precision("(1,2,3)", delta = 3, D = diag(3))
+K <- sample_gips_precision("(1,2,3)") # delta = 3, D = diag(3)
 Sigma <- solve(K)
+sample_gips_precision(gips_perm("(1,2)", size = 4)) # D = diag(4)
+#>           [,1]      [,2]       [,3]      [,4]
+#> [1,] 4.6133231 1.6830063  0.7330634  4.401742
+#> [2,] 1.6830063 4.6133231  0.7330634  4.401742
+#> [3,] 0.7330634 0.7330634  1.8606344 -1.808927
+#> [4,] 4.4017418 4.4017418 -1.8089273 18.096433
 ```

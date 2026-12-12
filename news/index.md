@@ -9,6 +9,30 @@
   draws a precision matrix from the prior for a specified cyclic
   permutation group and hyperparameters `delta` and `D`.
 
+#### Faster posterior probabilities
+
+With `return_probabilities = TRUE`,
+[`find_MAP()`](https://przechoj.github.io/gips/reference/find_MAP.md)
+now selects a representative generator for each cyclic group one cycle
+at a time, even for permutations of very large order. MH uses this
+algorithm for all dimensions.
+
+The table shows median times for the full MH run, including posterior
+probabilities.
+
+| permutation size      |     10 |     24 |     50 |
+|-----------------------|-------:|-------:|-------:|
+| Previous algorithm    | 0.56 s | 2.03 s | 8.84 s |
+| New algorithm         | 0.30 s | 0.47 s | 0.89 s |
+| Median paired speedup |  1.82× |  4.32× | 10.20× |
+
+At `p = 24`, the median paired speedup for the probability calculation
+alone was **32.0×**.
+
+See [issue](https://github.com/PrzeChoj/gips/issues/131)
+[\#131](https://github.com/PrzeChoj/gips/issues/131) for the R code to
+reproduce the benchmark.
+
 ## gips 1.3.1
 
 CRAN release: 2026-11-08

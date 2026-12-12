@@ -49,6 +49,29 @@
 <h4 id="update-to-functions-1-3-1-9000">Update to functions<a class="anchor" aria-label="anchor" href="#update-to-functions-1-3-1-9000"></a></h4>
 <ul><li>New <code><a href="../reference/sample_gips_precision.html">sample_gips_precision()</a></code> draws a precision matrix from the prior for a specified cyclic permutation group and hyperparameters <code>delta</code> and <code>D</code>.</li>
 </ul></div>
+<div class="section level4">
+<h4 id="faster-posterior-probabilities-1-3-1-9000">Faster posterior probabilities<a class="anchor" aria-label="anchor" href="#faster-posterior-probabilities-1-3-1-9000"></a></h4>
+<p>With <code>return_probabilities = TRUE</code>, <code><a href="../reference/find_MAP.html">find_MAP()</a></code> now selects a representative generator for each cyclic group one cycle at a time, even for permutations of very large order. MH uses this algorithm for all dimensions.</p>
+<p>The table shows median times for the full MH run, including posterior probabilities.</p>
+<table class="table"><thead><tr><th>permutation size</th>
+<th align="right">10</th>
+<th align="right">24</th>
+<th align="right">50</th>
+</tr></thead><tbody><tr><td>Previous algorithm</td>
+<td align="right">0.56 s</td>
+<td align="right">2.03 s</td>
+<td align="right">8.84 s</td>
+</tr><tr><td>New algorithm</td>
+<td align="right">0.30 s</td>
+<td align="right">0.47 s</td>
+<td align="right">0.89 s</td>
+</tr><tr><td>Median paired speedup</td>
+<td align="right">1.82×</td>
+<td align="right">4.32×</td>
+<td align="right">10.20×</td>
+</tr></tbody></table><p>At <code>p = 24</code>, the median paired speedup for the probability calculation alone was <strong>32.0×</strong>.</p>
+<p>See <a href="https://github.com/PrzeChoj/gips/issues/131" class="external-link">issue </a><a href="https://github.com/PrzeChoj/gips/issues/131" class="external-link">#131</a> for the R code to reproduce the benchmark.</p>
+</div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.1" id="gips-131">gips 1.3.1<a class="anchor" aria-label="anchor" href="#gips-131"></a></h2><p class="text-muted">CRAN release: 2026-11-08</p>

@@ -55,9 +55,9 @@ find_MAP(
 
   - When `max_iter` is infinite, `show_progress_bar` has to be `FALSE`;
 
-  - When `return_probabilities = TRUE`, an additional progress bar shows
-    probability calculation. For BF with `perm size <= 10`, it tracks
-    preparation of probability names.
+  - When `return_probabilities = TRUE`, MH displays a message before
+    calculating posterior probabilities. BF shows a second progress bar,
+    which tracks preparation of probability names for `perm size <= 10`.
 
 - save_all_perms:
 
@@ -303,5 +303,5 @@ summary(g_map_BF)
 #>  67
 #> 
 #> Optimization time:
-#>  0.04095817 secs
+#>  0.03316808 secs
 ```
