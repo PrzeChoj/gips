@@ -1,3 +1,18 @@
+test_that("default hyperparameters give the same draws as explicit values", {
+  draw <- function(...) withr::with_seed(23, sample_gips_precision(...))
+
+  D <- diag(c(1, 2, 4))
+  expect_identical(draw("()", D = D), draw("()", 3, D))
+  expect_identical(draw("(1,3)", delta = 2.5), draw("(1,3)", 2.5, diag(3)))
+
+  perm <- gips_perm("(1,2)", size = 4)
+  expect_identical(draw(perm), draw(perm, 3, diag(4)))
+})
+
+test_that("the identity in cycle notation needs an explicit dimension", {
+  expect_error(sample_gips_precision("()"), "size at least 2")
+})
+
 test_that("a three-cycle gives the two independent gamma eigenvalues", {
   delta <- 2.5
   D <- diag(c(1, 2, 4))

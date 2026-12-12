@@ -6,18 +6,40 @@
 #' \eqn{\det(K)^{(\delta-2)/2}\exp(-\mathrm{tr}(DK)/2)}.
 #'
 #' @param perm A [gips_perm()] object or a permutation accepted by [gips_perm()].
-#' @param delta A finite scalar greater than 1.
+#' @param delta A finite scalar greater than 1. Defaults to `3`.
 #' @param D A symmetric positive-definite matrix of dimension at least 2,
-#'   corresponding to \code{D_matrix} in [gips()].
+#'   corresponding to \code{D_matrix} in [gips()]. Defaults to `diag(p)`,
+#'   where `p` is the size of `perm`. For the identity or to include trailing
+#'   fixed points, use `gips_perm(perm, size = p)` or supply `D` explicitly.
 #' @returns A symmetric positive-definite matrix of the same size as \code{D}.
 #'   The function raises an error if an intermediate result is non-finite or
 #'   if the smallest eigenvalue of the draw is at most
 #'   \code{nrow(D) * .Machine$double.eps} times its largest absolute eigenvalue.
 #' @examples
-#' K <- sample_gips_precision("(1,2,3)", delta = 3, D = diag(3))
+#' K <- sample_gips_precision("(1,2,3)") # delta = 3, D = diag(3)
 #' Sigma <- solve(K)
+#' sample_gips_precision(gips_perm("(1,2)", size = 4)) # D = diag(4)
 #' @export
-sample_gips_precision <- function(perm, delta, D) {
+sample_gips_precision <- function(perm, delta = 3, D = diag(p)) {
+  if (missing(D)) {
+    if (inherits(perm, "gips")) {
+      perm <- validate_gips(perm)[[1]]
+    }
+    if (inherits(perm, "gips_perm")) {
+      p <- attr(validate_gips_perm(perm), "size")
+    } else {
+      if (!inherits(perm, "permutation")) {
+        if (is.matrix(perm) && nrow(perm) != 1L) {
+          perm <- t(perm)
+        }
+        perm <- permutations::permutation(perm)
+      }
+      p <- permutations::size(perm[1L])
+    }
+    if (p < 2L) {
+      rlang::abort("Provide a permutation of size at least 2 via gips_perm(perm, size = p) or supply D explicitly.")
+    }
+  }
   if (!is.matrix(D) || nrow(D) < 2L) {
     rlang::abort("Provide a positive-definite matrix D of dimension at least 2.")
   }

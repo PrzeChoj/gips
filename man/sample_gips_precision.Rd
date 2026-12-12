@@ -4,15 +4,17 @@
 \alias{sample_gips_precision}
 \title{Sample a permutation-invariant precision matrix}
 \usage{
-sample_gips_precision(perm, delta, D)
+sample_gips_precision(perm, delta = 3, D = diag(p))
 }
 \arguments{
 \item{perm}{A \code{\link[=gips_perm]{gips_perm()}} object or a permutation accepted by \code{\link[=gips_perm]{gips_perm()}}.}
 
-\item{delta}{A finite scalar greater than 1.}
+\item{delta}{A finite scalar greater than 1. Defaults to \code{3}.}
 
 \item{D}{A symmetric positive-definite matrix of dimension at least 2,
-corresponding to \code{D_matrix} in \code{\link[=gips]{gips()}}.}
+corresponding to \code{D_matrix} in \code{\link[=gips]{gips()}}. Defaults to \code{diag(p)},
+where \code{p} is the size of \code{perm}. For the identity or to include trailing
+fixed points, use \code{gips_perm(perm, size = p)} or supply \code{D} explicitly.}
 }
 \value{
 A symmetric positive-definite matrix of the same size as \code{D}.
@@ -27,6 +29,7 @@ positive-definite cone is proportional to
 \eqn{\det(K)^{(\delta-2)/2}\exp(-\mathrm{tr}(DK)/2)}.
 }
 \examples{
-K <- sample_gips_precision("(1,2,3)", delta = 3, D = diag(3))
+K <- sample_gips_precision("(1,2,3)") # delta = 3, D = diag(3)
 Sigma <- solve(K)
+sample_gips_precision(gips_perm("(1,2)", size = 4)) # D = diag(4)
 }
