@@ -26,6 +26,13 @@ was **32.0×**.
 See [issue #131](https://github.com/PrzeChoj/gips/issues/131) for the R code
 to reproduce the benchmark.
 
+### Bugfixes
+
+* Improved detection of numerically singular matrices and added warnings
+  for ill-conditioned matrices in posterior calculations and likelihood-ratio
+  tests. Fixed several issues with posterior comparisons, optimization
+  continuation, numerical formatting, and plots.
+
 # gips 1.3.1
 
 ### Update to functions
