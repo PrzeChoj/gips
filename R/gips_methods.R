@@ -58,7 +58,7 @@ print.gips <- function(x, digits = 3, compare_to_original = TRUE,
         delta = attr(x, "delta"), D_matrix = attr(x, "D_matrix"),
         was_mean_estimated = attr(x, "was_mean_estimated"), perm = ""
       ), gips_mismatched_dimnames = function(w) invokeRestart("muffleWarning"))
-      log_posteriori_id <- log_posteriori_of_gips(x_id)
+      log_posteriori_id <- log_posteriori_for_model(x_id, check_condition = FALSE)
 
       printing_text <- c(
         printing_text,
@@ -448,7 +448,7 @@ summary.gips <- function(object, ...) {
         was_mean_estimated = attr(object, "was_mean_estimated"),
         perm = start_permutation
       ), gips_mismatched_dimnames = function(w) invokeRestart("muffleWarning"))
-      start_permutation_log_posteriori <- log_posteriori_of_gips(gips_start)
+      start_permutation_log_posteriori <- log_posteriori_for_model(gips_start, check_condition = FALSE)
     }
     
     summary_list <- list(
@@ -738,7 +738,7 @@ summary_gips_mult <- function(object) {
         was_mean_estimated = attr(object, "was_mean_estimated"),
         perm = start_permutation
       ), gips_mismatched_dimnames = function(w) invokeRestart("muffleWarning"))
-      start_permutation_log_posteriori <- log_posteriori_of_gips(gips_start)
+      start_permutation_log_posteriori <- log_posteriori_for_model(gips_start, check_condition = FALSE)
     }
 
     summary_list <- list(

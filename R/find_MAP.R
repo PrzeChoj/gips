@@ -16,6 +16,9 @@
 #'   see **\eqn{C_\sigma} and `n0`** section
 #'   in the `vignette("Theory", package = "gips")` or in its
 #'   [pkgdown page](https://przechoj.github.io/gips/articles/Theory.html)).
+#' * `D + U` is ill-conditioned for any sample, which can affect posterior
+#'   probabilities and MAP selection. The check runs once per sample before
+#'   optimization. See [log_posteriori_of_gips()] for the threshold.
 #'
 #' @section Possible algorithms to use as optimizers:
 #'
@@ -222,6 +225,7 @@ find_MAP <- function(g, max_iter = NA, optimizer = NA,
     edited_number_of_observations <- number_of_observations
   }
 
+  warn_if_ill_conditioned_posterior(S, edited_number_of_observations, D_matrix)
   start_time <- Sys.time()
 
   if (optimizer %in% c("MH", "Metropolis_Hastings")) {

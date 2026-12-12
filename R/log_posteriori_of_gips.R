@@ -10,6 +10,10 @@
 #' [formulas (33) and (27) from references](https://arxiv.org/abs/2004.03503).
 #'
 #' If `Inf` or `NaN` is reached, it produces a warning.
+#' A warning is also issued if `rcond(D + U) < sqrt(.Machine$double.eps)`
+#' for any sample. Here `D` is `D_matrix` and `U` is `S` times the effective
+#' sample size, reduced by one when the mean is estimated. The check rescales
+#' `D + U` to avoid numerical issues at extreme scales. The result is still returned.
 #'
 #' @export
 #'
@@ -87,8 +91,15 @@
 #' compare_posteriories_of_perms(g2, g1)
 #' # The same result, but presented in a more pleasant way
 log_posteriori_of_gips <- function(g) {
+  log_posteriori_for_model(g, check_condition = TRUE)
+}
+
+# A reference permutation in print() or summary() shares the same D + U.
+log_posteriori_for_model <- function(g, check_condition) {
   validate_gips(g)
 
+  S <- attr(g, "S")
+  D_matrix <- attr(g, "D_matrix")
   number_of_observations <- attr(g, "number_of_observations")
   was_mean_estimated <- attr(g, "was_mean_estimated")
 
@@ -98,11 +109,48 @@ log_posteriori_of_gips <- function(g) {
     edited_number_of_observations <- number_of_observations
   }
 
-  log_posteriori_of_perm(
-    perm_proposal = g[[1]], S = attr(g, "S"),
+  value <- log_posteriori_of_perm(
+    perm_proposal = g[[1]], S = S,
     number_of_observations = edited_number_of_observations,
-    delta = attr(g, "delta"), D_matrix = attr(g, "D_matrix")
+    delta = attr(g, "delta"), D_matrix = D_matrix
   )
+  if (check_condition) {
+    warn_if_ill_conditioned_posterior(S, edited_number_of_observations, D_matrix)
+  }
+  value
+}
+
+warn_if_ill_conditioned_posterior <- function(S, n_eff, D_matrix) {
+  if (!is.list(S)) {
+    # Match log_posteriori_of_perm() for comparisons without a gips object.
+    if (is.null(D_matrix)) {
+      D_matrix <- diag(nrow(S))
+    }
+    S <- list(S)
+    D_matrix <- list(D_matrix)
+  }
+
+  affected <- which(vapply(seq_along(S), function(i) {
+    D_plus_U <- D_matrix[[i]] + as.double(n_eff[i]) * S[[i]]
+    # The condition number is scale invariant, but rcond() can underflow or overflow.
+    scale <- max(abs(D_plus_U), .Machine$double.xmin)
+    is.finite(scale) && isTRUE(rcond(D_plus_U / scale) < sqrt(.Machine$double.eps))
+  }, FALSE))
+
+  if (length(affected) > 0L) {
+    samples <- ""
+    if (length(S) > 1L) {
+      samples <- paste0(
+        if (length(affected) == 1L) " for sample " else " for samples ",
+        paste(affected, collapse = ", ")
+      )
+    }
+    rlang::warn(c(
+      paste0("The matrix `D + U` appears ill-conditioned", samples, "."),
+      "i" = "Posterior probabilities and MAP selection may be numerically unreliable."
+    ), class = "gips_ill_conditioned_posterior")
+  }
+  invisible(NULL)
 }
 
 # NOTE: when `S` is a list (multi-sample), `number_of_observations` is a vector
@@ -281,6 +329,8 @@ calculate_log_determinants_of_block_matrices <- function(diagonalised_matrix,
 #' Compare the posterior probabilities of 2 permutations
 #'
 #' Check which permutation is more likely and how much more likely.
+#' As in [log_posteriori_of_gips()], an ill-conditioned `D + U` triggers
+#' a warning because the posterior ratio may be inaccurate.
 #'
 #' @param perm1,perm2 Permutations to compare.
 #'     How many times is `perm1` more likely than `perm2`?
@@ -640,6 +690,7 @@ compare_log_posteriories_of_perms <- function(perm1, perm2 = "()", S = NULL,
     perm2, S, edited_number_of_observations,
     delta, D_matrix
   )
+  warn_if_ill_conditioned_posterior(S, edited_number_of_observations, D_matrix)
 
   out <- log_post1 - log_post2
 

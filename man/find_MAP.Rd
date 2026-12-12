@@ -86,6 +86,9 @@ when \code{was_mean_estimated = TRUE} (for more information,
 see \strong{\eqn{C_\sigma} and \code{n0}} section
 in the \code{vignette("Theory", package = "gips")} or in its
 \href{https://przechoj.github.io/gips/articles/Theory.html}{pkgdown page}).
+\item \code{D + U} is ill-conditioned for any sample, which can affect posterior
+probabilities and MAP selection. The check runs once per sample before
+optimization. See \code{\link[=log_posteriori_of_gips]{log_posteriori_of_gips()}} for the threshold.
 }
 }
 \section{Possible algorithms to use as optimizers}{

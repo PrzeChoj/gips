@@ -59,6 +59,8 @@ the logarithm of how many times the \code{perm1} is more likely than \code{perm2
 }
 \description{
 Check which permutation is more likely and how much more likely.
+As in \code{\link[=log_posteriori_of_gips]{log_posteriori_of_gips()}}, an ill-conditioned \code{D + U} triggers
+a warning because the posterior ratio may be inaccurate.
 }
 \section{Functions}{
 \itemize{

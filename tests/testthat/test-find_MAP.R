@@ -56,6 +56,24 @@ test_that("Handle improper parameters", {
   )
 })
 
+test_that("find_MAP warns once for all ill-conditioned samples across the search", {
+  S <- diag(c(1, 0, 0))
+  D <- 1e-8 * diag(3)
+  g <- gips(list(S, S, S), c(6, 7, 8), D_matrix = list(D, diag(3), D))
+  cls <- "gips_ill_conditioned_posterior"
+
+  withr::local_seed(1)
+  for (optimizer in c("MH", "HC", "BF")) {
+    expect_silent(expect_warning(
+      fit <- suppressMessages(find_MAP(g, max_iter = 10, optimizer = optimizer, show_progress_bar = FALSE)),
+      "samples 1, 3", class = cls
+    ))
+    expect_s3_class(fit, "gips")
+  }
+  # BF also evaluates the original permutation when producing the summary.
+  expect_silent(expect_warning(summary(fit), "samples 1, 3", class = cls))
+})
+
 bf_final_inputs <- function() {
   S <- diag(c(1, 2))
   list(

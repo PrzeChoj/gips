@@ -289,6 +289,43 @@ test_that("posterior calculation allows singular S with a positive definite prio
   expect_true(is.finite(log_posteriori_of_gips(g)))
 })
 
+test_that("ill-conditioned D + U triggers one warning per posterior calculation", {
+  S <- matrix(1, 3, 3)
+  g <- gips(S, 100000, D_matrix = 1e-8 * diag(3), perm = "(123)")
+  cls <- "gips_ill_conditioned_posterior"
+
+  # The numerical discrepancy between generators depends on the BLAS.
+  expect_warning(value <- log_posteriori_of_gips(g), class = cls)
+  expect_true(is.finite(value))
+  for (compare in list(compare_log_posteriories_of_perms, compare_posteriories_of_perms)) {
+    expect_silent(expect_warning(compare(g, "(132)", print_output = FALSE), class = cls))
+  }
+  expect_silent(expect_warning(expect_output(print(g)), class = cls))
+  expect_silent(log_posteriori_of_gips(gips(S, 100000)))
+})
+
+test_that("the conditioning check uses the effective sample size", {
+  S <- diag(c(1, 0))
+  D <- 1.5 * sqrt(.Machine$double.eps) * diag(2)
+  # rcond(D + n_eff * S) crosses the threshold between n_eff = 1 and 2.
+  expect_silent(log_posteriori_of_gips(gips(S, 2, D_matrix = D)))
+  expect_warning(
+    compare_log_posteriories_of_perms(
+      "()", "(12)", S, 2L, D_matrix = D, was_mean_estimated = FALSE, print_output = FALSE
+    ),
+    class = "gips_ill_conditioned_posterior"
+  )
+})
+
+test_that("extreme scales alone do not trigger the posterior warning", {
+  small <- .Machine$double.xmin * diag(3)
+  large <- 1e308 * matrix(c(1, 0.8, 0.8, 1), 2)
+  for (S in list(small, large)) {
+    D <- 0.1 * diag(diag(S))
+    expect_silent(warn_if_ill_conditioned_posterior(S, 1, D))
+  }
+})
+
 test_that("compare_posteriories_of_perms properly calculates", {
   gips_example_perm <- gips_perm(example_perm, 6)
   gips_example_perm2 <- gips_perm(example_perm2, 6)

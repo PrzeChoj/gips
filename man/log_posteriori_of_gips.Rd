@@ -24,6 +24,10 @@ It is calculated using
 \href{https://arxiv.org/abs/2004.03503}{formulas (33) and (27) from references}.
 
 If \code{Inf} or \code{NaN} is reached, it produces a warning.
+A warning is also issued if \code{rcond(D + U) < sqrt(.Machine$double.eps)}
+for any sample. Here \code{D} is \code{D_matrix} and \code{U} is \code{S} times the effective
+sample size, reduced by one when the mean is estimated. The check rescales
+\code{D + U} to avoid numerical issues at extreme scales. The result is still returned.
 }
 \section{Multi-sample}{
 
