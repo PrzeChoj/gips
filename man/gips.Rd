@@ -52,6 +52,8 @@ For multi-sample input, use one value per matrix in \code{S}; see the
 
 \item{delta}{A number, hyper-parameter of a Bayesian model.
 It has to be strictly bigger than 1.
+For extremely large \code{delta}, numerical cancellation may make
+posterior comparisons and MAP selection unreliable.
 See the \strong{Hyperparameters} section below.
 For multi-sample input, it can also be a numeric vector with one value
 per matrix in \code{S}; see the \strong{Multi-sample} section below.}

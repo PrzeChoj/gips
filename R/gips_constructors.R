@@ -25,6 +25,8 @@
 #'     **Multi-sample** section below.
 #' @param delta A number, hyper-parameter of a Bayesian model.
 #'     It has to be strictly bigger than 1.
+#'     For extremely large `delta`, numerical cancellation may make
+#'     posterior comparisons and MAP selection unreliable.
 #'     See the **Hyperparameters** section below.
 #'     For multi-sample input, it can also be a numeric vector with one value
 #'     per matrix in `S`; see the **Multi-sample** section below.
