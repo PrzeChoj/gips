@@ -255,12 +255,15 @@ find_MAP <- function(g, max_iter = NA, optimizer = NA,
   attr(gips_optimized, "optimization_info")[["optimization_time"]] <- end_time - start_time
   attr(gips_optimized, "optimization_info")[["whole_optimization_time"]] <- end_time - start_time # this will be combined with previous optimization_time in `combine_gips()`
 
-  structure_constants <- get_structure_constants(gips_optimized[[1]])
-  n0 <- max(structure_constants[["r"]] * structure_constants[["d"]] / structure_constants[["k"]])
-  if (attr(g, "was_mean_estimated")) { # correction for estimating the mean
-    n0 <- n0 + 1
+  if (was_mean_estimated) { # Only the new stage needs the mean correction.
     attr(gips_optimized, "optimization_info")[["all_n0"]] <- attr(gips_optimized, "optimization_info")[["all_n0"]] + 1
   }
+
+  g_out <- combine_gips(g, gips_optimized,
+    continue_optimization = continue_optimization
+  )
+
+  n0 <- get_n0_from_perm(g_out[[1]], was_mean_estimated)
   if (n0 > min(number_of_observations)) {
     if (length(number_of_observations) == 1) {
       # Single-sample case
@@ -284,9 +287,6 @@ find_MAP <- function(g, max_iter = NA, optimizer = NA,
     ))
   }
 
-  g_out <- combine_gips(g, gips_optimized,
-    continue_optimization = continue_optimization
-  )
   optimization_info <- attr(g_out, "optimization_info")
   # BF retains its exact calculation. For MH/HC histories, normalize only
   # after combining all saved visits, including visits made during HC.

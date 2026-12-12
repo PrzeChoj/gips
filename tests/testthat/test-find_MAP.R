@@ -824,6 +824,28 @@ test_that("Warns when found group has n0 > n", {
   )
 })
 
+test_that("MH continuation does not warn when the earlier best model meets n0", {
+  g <- gips(tcrossprod(1:3), 2, perm = "(1,2,3)")
+  first <- run_mh_boundary_segment(g, seed = 12)
+  expect_silent(continued <- run_mh_boundary_segment(first, optimizer = "continue", seed = 6))
+
+  expect_equal(attr(continued, "optimization_info")$all_n0, c(2, 3, 4))
+  expect_equal(summary(continued)$n0, 2)
+})
+
+test_that("MH continuation warns when the earlier best model exceeds the smallest sample size", {
+  S <- tcrossprod(1:3)
+  g <- gips(list(S, S), c(3, 2), was_mean_estimated = FALSE)
+  expect_warning(first <- run_mh_boundary_segment(g, seed = 12), "n0 = 3")
+  expect_warning(
+    continued <- run_mh_boundary_segment(first, optimizer = "continue", seed = 6),
+    "n0 = 3, .*minimum number_of_observations = 2 .*group 2"
+  )
+
+  expect_equal(attr(continued, "optimization_info")$all_n0, c(3, 2, 1))
+  expect_equal(summary(continued)$n0, 3)
+})
+
 test_that("find_MAP() can guess the correct optimizer and message the user", {
   g <- gips(matrix_invariant_by_example_perm, 13, was_mean_estimated = FALSE)
 
