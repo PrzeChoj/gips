@@ -50,8 +50,10 @@
 #'     By default, `logarithmic_y` is `FALSE` for `type = "n0"` and `TRUE`
 #'     for posterior trajectories; `logarithmic_x` defaults to `FALSE`.
 #'     Only used for `type %in% c("all", "best", "both", "n0")`.
-#' @param color Vector of colors to be used to plot lines.
-#'     Only used for `type %in% c("all", "best", "both", "n0")`.
+#' @param color For `type = "both"`, supply exactly two non-missing colors,
+#'     first for `"all"` and second for `"best"`. The default (`NULL`) uses
+#'     `c("red", "blue")`. For `"all"`, `"best"` and `"n0"`, only the first
+#'     color is used and defaults to `"red"`.
 #' @param title_text Text to be in the title of the plot.
 #'     Only used for `type %in% c("all", "best", "both", "n0")`.
 #' @param xlabel Text to be on the bottom of the plot.
@@ -475,11 +477,13 @@ plot_gips_convergence <- function(x, type,
 
   if (is.null(color)) {
     color <- if (type == "both") c("red", "blue") else "red"
+  } else if (type == "both" && (length(color) != 2L || anyNA(color))) {
+    rlang::abort('When `type = "both"`, `color` must contain two colors.')
   }
   color_map <- switch(type,
-    "all"  = stats::setNames(color[1],              all_label),
-    "best" = stats::setNames(color[1],              best_label),
-    "both" = stats::setNames(c(color[1], color[2]), c(all_label, best_label))
+    "all"  = stats::setNames(color[1], all_label),
+    "best" = stats::setNames(color[1], best_label),
+    "both" = stats::setNames(color, c(all_label, best_label))
   )
 
   if (is.null(xlim)) xlim <- c(1, num_of_steps)

@@ -42,6 +42,30 @@ test_that("default y scale follows the resolved plot type", {
 })
 
 
+test_that("plot.gips requires one color per trajectory when showing both", {
+  g <- gips(diag(3), 10)
+  attr(g, "optimization_info") <- list(
+    optimization_algorithm_used = "Metropolis_Hastings",
+    all_n0 = c(3, 1, 2),
+    log_posteriori_values = c(-3, -2, -4)
+  )
+
+  for (colors in list(character(), "green", c("green", NA), c("red", "green", "blue"))) {
+    expect_error(plot(g, type = "both", color = colors), "must contain two colors")
+  }
+  expect_error(suppressMessages(plot(g, color = "green")), "must contain two colors")
+
+  line_colors <- function(type, color = NULL) {
+    p <- plot(g, type = type, color = color)
+    unique(ggplot2::ggplot_build(p)$data[[1]]$colour)
+  }
+  expect_equal(line_colors("both"), c("red", "blue"))
+  expect_equal(line_colors("both", c("green", "blue")), c("green", "blue"))
+  for (type in c("all", "best", "n0")) {
+    expect_equal(line_colors(type, "green"), "green")
+  }
+})
+
 test_that("n0 plots retain the complete trajectory for every optimizer history", {
   g <- gips(diag(4), 10, was_mean_estimated = FALSE)
   # Fixed histories isolate rendering from optimizer storage and randomness.

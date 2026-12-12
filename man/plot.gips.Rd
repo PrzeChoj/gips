@@ -71,8 +71,10 @@ By default, \code{logarithmic_y} is \code{FALSE} for \code{type = "n0"} and \cod
 for posterior trajectories; \code{logarithmic_x} defaults to \code{FALSE}.
 Only used for \code{type \%in\% c("all", "best", "both", "n0")}.}
 
-\item{color}{Vector of colors to be used to plot lines.
-Only used for \code{type \%in\% c("all", "best", "both", "n0")}.}
+\item{color}{For \code{type = "both"}, supply exactly two non-missing colors,
+first for \code{"all"} and second for \code{"best"}. The default (\code{NULL}) uses
+\code{c("red", "blue")}. For \code{"all"}, \code{"best"} and \code{"n0"}, only the first
+color is used and defaults to \code{"red"}.}
 
 \item{title_text}{Text to be in the title of the plot.
 Only used for \code{type \%in\% c("all", "best", "both", "n0")}.}
