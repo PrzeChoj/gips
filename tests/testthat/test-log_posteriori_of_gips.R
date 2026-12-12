@@ -478,6 +478,37 @@ test_that("compare_posteriories_of_perms refuse to compare different parameters"
   expect_error(compare_posteriories_of_perms(g6, g7), class = "different_parameters")
 })
 
+test_that("posterior comparisons reject small differences in delta and sample sizes", {
+  expect_mismatch <- function(a, b) {
+    for (compare in list(compare_log_posteriories_of_perms, compare_posteriories_of_perms)) {
+      expect_error(compare(a, b, print_output = FALSE), class = "different_parameters")
+      expect_error(compare(b, a, print_output = FALSE), class = "different_parameters")
+    }
+  }
+
+  S <- diag(4)
+  expect_mismatch(
+    gips(S, 300, delta = 1 + 1e-8),
+    gips(S, 300, delta = 1 + 1e-14, perm = "(1234)")
+  )
+  expect_mismatch(gips(S, 1e8), gips(S, 1e8 + 1, perm = "(1234)"))
+
+  Ss <- list(S, S)
+  expect_mismatch(
+    gips(Ss, c(10, 300), delta = c(3, 1 + 1e-8)),
+    gips(Ss, c(10, 300), delta = c(3, 1 + 1e-14), perm = "(1234)")
+  )
+  expect_mismatch(gips(Ss, c(10, 1e8)), gips(Ss, c(10, 1e8 + 1), perm = "(1234)"))
+})
+
+test_that("posterior comparisons accept the same delta close to one", {
+  a <- gips(diag(4), 300, delta = 1 + 1e-14)
+  b <- gips(diag(4), 300, delta = 1 + 1e-14, perm = "(1234)")
+  log_ratio <- compare_log_posteriories_of_perms(a, b, print_output = FALSE)
+  expect_true(is.finite(log_ratio))
+  expect_equal(compare_log_posteriories_of_perms(b, a, print_output = FALSE), -log_ratio)
+})
+
 test_that("compare_posteriories_of_perms accepts equivalent numeric parameter types", {
   S <- matrix(c(1, 0.2, 0.2, 1.5), nrow = 2)
 
