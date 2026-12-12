@@ -125,8 +125,8 @@ print.gips <- function(x, digits = 3, compare_to_original = TRUE,
 }
 
 
-#' Convert the log difference to the appropriate string.
-#' If bigger than 10 millions, use the scientific notation
+#' Format a posterior ratio from its logarithm.
+#' Use scientific notation if the rounded ratio is zero or at least 1e7.
 #'
 #' @param digits Number of digits after comma
 #'
@@ -135,6 +135,7 @@ print.gips <- function(x, digits = 3, compare_to_original = TRUE,
 #' convert_log_diff_to_str(16.1, 3) == "9820670.922"
 #' convert_log_diff_to_str(16.2, 3) == "1.085e+7"
 #' convert_log_diff_to_str(-7.677, 3) == "4.634e-4"
+#' convert_log_diff_to_str(-230257.83, 3) == "1.972e-100000"
 #'
 #' @noRd
 convert_log_diff_to_str <- function(log_diff, digits) {
@@ -145,22 +146,25 @@ convert_log_diff_to_str <- function(log_diff, digits) {
     return("1")
   }
 
-  times_more_likely <- round(
-    exp(log_diff),
-    digits = digits
-  )
+  ratio <- round(exp(log_diff), digits)
+  if (ratio > 0 && ratio < 1e7) {
+    # Use R's default notation penalty regardless of the user's scipen.
+    return(format(ratio, digits = 15, scientific = 0L, trim = TRUE))
+  }
 
+  # Work from the logarithm even when exp(log_diff) underflows or overflows.
   log10_diff <- log_diff * log10(exp(1))
-
-  ifelse(0 < times_more_likely && times_more_likely < 10000000,
-    as.character(times_more_likely),
-    paste0(
-      round(10^(log10_diff - floor(log10_diff)), digits = digits),
-      "e",
-      ifelse(log_diff > 0, "+", ""), # If log_diff < 0, then floor(log10_diff) will have "-" in front
-      floor(log10_diff)
-    )
-  )
+  exponent <- floor(log10_diff)
+  # Negative digits round the full ratio to tens, hundreds, etc.
+  # Keep at least one significant digit when that would round to zero.
+  mantissa_digits <- if (digits < 0) max(0, exponent + digits) else digits
+  mantissa <- round(10^(log10_diff - exponent), mantissa_digits)
+  mantissa <- format(mantissa, digits = 15, scientific = FALSE, trim = TRUE)
+  if (mantissa == "10") {
+    mantissa <- "1"
+    exponent <- exponent + 1
+  }
+  paste0(mantissa, "e", sprintf("%+.0f", exponent))
 }
 
 # Based on `stats::summary.lm()`

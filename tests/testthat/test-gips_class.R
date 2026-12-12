@@ -687,6 +687,33 @@ test_that("check_find_MAP_arguments() properly validates arguments", {
 })
 
 
+test_that("posterior ratios have a single exponent regardless of scipen", {
+  for (penalty in c(-999, 0, 999)) {
+    withr::with_options(list(scipen = penalty), {
+      expect_identical(convert_log_diff_to_str(16.1, 3), "9820670.922")
+      expect_identical(convert_log_diff_to_str(16.2, 3), "1.085e+7")
+      expect_match(convert_log_diff_to_str(log(1e-300), Inf), "^[0-9.]+e-[0-9]+$")
+      expect_identical(convert_log_diff_to_str(log(1.973) - 1e5 * log(10), 3), "1.973e-100000")
+      expect_identical(convert_log_diff_to_str(log(1.973) + 1e5 * log(10), 3), "1.973e+100000")
+    })
+  }
+})
+
+test_that("posterior ratios keep a normalized mantissa after rounding", {
+  expect_identical(convert_log_diff_to_str(log(9.9999e7), 3), "1e+8")
+  expect_identical(convert_log_diff_to_str(log(9.9999e-5), 3), "1e-4")
+  expect_identical(convert_log_diff_to_str(log(123456789), -2), "1.234568e+8")
+  expect_identical(convert_log_diff_to_str(log(6.333e14), -2), "6.333e+14")
+  expect_identical(convert_log_diff_to_str(log(0.002), -2), "2e-3")
+})
+
+test_that("all printed posterior ratios handle underflow", {
+  g <- gips(diag(c(1, 2)), 3910000, perm = "(1,2)")
+  expect_output(print(g), "1.973e-100000", fixed = TRUE)
+  expect_output(print(summary(g)), "1.973e-100000", fixed = TRUE)
+  expect_output(compare_posteriories_of_perms(g), "1.973e-100000", fixed = TRUE)
+})
+
 test_that("print.gips() works", {
   expect_identical(
     convert_log_diff_to_str(1009.5, 3),
