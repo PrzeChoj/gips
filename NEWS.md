@@ -5,6 +5,17 @@
 * New `sample_gips_precision()` draws a precision matrix from the prior for a
   specified cyclic permutation group and hyperparameters `delta` and `D`.
 
+### Faster posterior probabilities
+
+With `return_probabilities = TRUE`, `find_MAP()` now selects a representative
+generator for each cyclic group one cycle at a time, even for permutations of
+very large order. MH uses this algorithm for all dimensions, BF only for `p > 10`.
+
+In paired MH benchmarks with `max_iter = 1500` and `n = 2p` observations from
+`N(0, I)`, the median speedup for the full `find_MAP()` call across 12 data sets
+per dimension was **1.75×** at `p = 10`, **2.09×** at `p = 24` and **2.94×** at
+`p = 50`. At `p = 24`, the probability calculation alone was **12.2×** faster.
+
 # gips 1.3.1
 
 ### Update to functions

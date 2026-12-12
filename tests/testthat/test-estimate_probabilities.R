@@ -268,3 +268,45 @@ test_that("get_representative examples", {
     gips_nullperm
   )
 })
+
+test_that("group representatives agree with exhaustive generator ordering", {
+  for (x in c(
+    "(1,2)(4,6)(7,8)",
+    "(1,2,10)(3,4,5)",
+    "(1,4,3,2)(5,6,7,8,9,10,11,12)",
+    "(1,3,5,7,9,11)(2,4,6,8,10,12,13,14,15)(16,17)"
+  )) {
+    perm <- gips_perm(x, 18)
+    cycle <- permutations::as.cycle(perm)
+    powers <- get_coprimes(permutations::permorder(cycle))
+    generators <- lapply(powers, function(k) permutations::cycle_power(cycle, k))
+    words <- vapply(generators, function(generator) {
+      paste(as.integer(permutations::cycle2word(generator)), collapse = " ")
+    }, character(1))
+    expected <- gips_perm(generators[[stringi::stri_order(words)[1L]]], 18)
+    expect_equal(get_group_representative(perm), expected, info = x)
+  }
+})
+
+test_that("cycles with a common divisor must use compatible powers", {
+  perms <- lapply(c("(1,2,3)(4,5,6)", "(1,3,2)(4,6,5)", "(1,2,3)(4,6,5)"),
+    gips_perm, size = 6
+  )
+  # Inverting both cycles preserves the group. Inverting just one changes it.
+  probabilities <- calculate_visited_probabilities(perms, log(c(2, 2, 1)))
+  expect_equal(probabilities, c("(1,2,3)(4,5,6)" = 2 / 3, "(1,2,3)(4,6,5)" = 1 / 3))
+})
+
+test_that("visited probabilities handle a permutation of order above 6e17", {
+  cycle_lengths <- c(2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
+  p <- sum(cycle_lengths)
+  cycles <- unname(split(seq_len(p), rep(seq_along(cycle_lengths), cycle_lengths)))
+  perm <- gips_perm(list(cycles), p)
+  inverse <- gips_perm(list(lapply(cycles, rev)), p)
+
+  probabilities <- calculate_visited_probabilities(
+    list(perm, inverse, gips_perm("()", p)), log(c(2, 2, 1))
+  )
+  expect_equal(unname(probabilities), c(2 / 3, 1 / 3))
+  expect_equal(unname(probabilities["()"]), 1 / 3)
+})

@@ -101,27 +101,31 @@ get_permutation_key <- function(perm) {
 #' @returns Object of a `gips_perm` class.
 #' @noRd
 get_group_representative <- function(perm) {
-  size <- attr(perm, "size")
-  if (size == 0) {
-    return(perm)
+  # Every generator preserves fixed points and transpositions.
+  moduli <- integer()
+  shifts <- integer()
+  for (i in which(lengths(perm) > 2L)) {
+    cycle <- perm[[i]]
+    m <- length(cycle)
+    candidates <- seq_len(m - 1L)
+    candidates <- candidates[gcd_nonnegative(candidates, m) == 1L]
+
+    # By the generalized Chinese remainder theorem, these congruences
+    # ensure that all chosen shifts come from a single generator power.
+    divisors <- gcd_nonnegative(moduli, m)
+    for (j in which(divisors > 1L)) {
+      candidates <- candidates[(candidates - shifts[j]) %% divisors[j] == 0L]
+    }
+
+    # Cycles are ordered by their minima. The image of each minimum fixes
+    # the whole cycle and is its first entry in the space-separated word.
+    images <- paste0(as.integer(cycle[1L + candidates]), " ")
+    shift <- candidates[stringi::stri_order(images)[1L]]
+    perm[[i]] <- cycle[1L + (as.double(shift) * (seq_len(m) - 1L)) %% m]
+    moduli <- c(moduli, m)
+    shifts <- c(shifts, shift)
   }
-  perm <- permutations::as.cycle(perm)
-  p_order <- permutations::permorder(perm)
-  coprimes <- get_coprimes(p_order)
-  all_perms <- lapply(coprimes, function(cp) {
-    permutations::cycle_power(perm, cp)
-  })
-  if (length(all_perms) == 0) {
-    return(gips_perm(permutations::nullword, 0))
-  }
-  all_perms_as_vectors <- lapply(all_perms, function(p) {
-    as.integer(permutations::cycle2word(p))
-  })
-  all_perms_as_strings <- sapply(all_perms_as_vectors, function(v) {
-    paste(v, collapse = " ")
-  })
-  min_index <- stringi::stri_order(all_perms_as_strings)[1]
-  gips_perm(all_perms[[min_index]], size)
+  perm
 }
 
 #' Get coprime numbers
