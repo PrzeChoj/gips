@@ -9,12 +9,22 @@
 
 With `return_probabilities = TRUE`, `find_MAP()` now selects a representative
 generator for each cyclic group one cycle at a time, even for permutations of
-very large order. MH uses this algorithm for all dimensions, BF only for `p > 10`.
+very large order. MH uses this algorithm for all dimensions.
 
-In paired MH benchmarks with `max_iter = 1500` and `n = 2p` observations from
-`N(0, I)`, the median speedup for the full `find_MAP()` call across 12 data sets
-per dimension was **1.75×** at `p = 10`, **2.09×** at `p = 24` and **2.94×** at
-`p = 50`. At `p = 24`, the probability calculation alone was **12.2×** faster.
+The table shows median times for the full MH run, including posterior
+probabilities.
+
+| permutation size | 10 | 24 | 50 |
+|---|---:|---:|---:|
+| Previous algorithm | 0.56 s | 2.03 s | 8.84 s |
+| New algorithm | 0.30 s | 0.47 s | 0.89 s |
+| Median paired speedup | 1.82× | 4.32× | 10.20× |
+
+At `p = 24`, the median paired speedup for the probability calculation alone
+was **32.0×**.
+
+See [issue #131](https://github.com/PrzeChoj/gips/issues/131) for the R code
+to reproduce the benchmark.
 
 # gips 1.3.1
 
