@@ -142,6 +142,9 @@ when <code>was_mean_estimated = TRUE</code> (for more information,
 see <strong>\(C_\sigma\) and <code>n0</code></strong> section
 in the <code><a href="../articles/Theory.html">vignette("Theory", package = "gips")</a></code> or in its
 <a href="https://przechoj.github.io/gips/articles/Theory.html">pkgdown page</a>).</p></li>
+<li><p><code>D + U</code> is ill-conditioned for any sample, which can affect posterior
+probabilities and MAP selection. The check runs once per sample before
+optimization. See <code><a href="log_posteriori_of_gips.html">log_posteriori_of_gips()</a></code> for the threshold.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="possible-algorithms-to-use-as-optimizers">Possible algorithms to use as optimizers<a class="anchor" aria-label="anchor" href="#possible-algorithms-to-use-as-optimizers"></a></h2>
@@ -329,7 +332,7 @@ the math behind the <code>gips</code> package.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  67</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Optimization time:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.03316808 secs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.02523661 secs</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

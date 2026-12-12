@@ -129,8 +129,10 @@ Only used for <code>type %in% c("all", "best", "both", "n0")</code>.</p></dd>
 
 
 <dt id="arg-color">color<a class="anchor" aria-label="anchor" href="#arg-color"></a></dt>
-<dd><p>Vector of colors to be used to plot lines.
-Only used for <code>type %in% c("all", "best", "both", "n0")</code>.</p></dd>
+<dd><p>For <code>type = "both"</code>, supply exactly two non-missing colors,
+first for <code>"all"</code> and second for <code>"best"</code>. The default (<code>NULL</code>) uses
+<code>c("red", "blue")</code>. For <code>"all"</code>, <code>"best"</code> and <code>"n0"</code>, only the first
+color is used and defaults to <code>"red"</code>.</p></dd>
 
 
 <dt id="arg-title-text">title_text<a class="anchor" aria-label="anchor" href="#arg-title-text"></a></dt>

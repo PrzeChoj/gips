@@ -81,7 +81,11 @@ the Maximum A Posteriori (MAP) Estimator.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>It is calculated using
 <a href="https://arxiv.org/abs/2004.03503" class="external-link">formulas (33) and (27) from references</a>.</p>
-<p>If <code>Inf</code> or <code>NaN</code> is reached, it produces a warning.</p>
+<p>If <code>Inf</code> or <code>NaN</code> is reached, it produces a warning.
+A warning is also issued if <code>rcond(D + U) &lt; sqrt(.Machine$double.eps)</code>
+for any sample. Here <code>D</code> is <code>D_matrix</code> and <code>U</code> is <code>S</code> times the effective
+sample size, reduced by one when the mean is estimated. The check rescales
+<code>D + U</code> to avoid numerical issues at extreme scales. The result is still returned.</p>
     </div>
     <div class="section level2">
     <h2 id="multi-sample">Multi-sample<a class="anchor" aria-label="anchor" href="#multi-sample"></a></h2>

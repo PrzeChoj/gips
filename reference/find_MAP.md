@@ -105,6 +105,12 @@ An optimized object of a `gips` class.
   or in its [pkgdown
   page](https://przechoj.github.io/gips/articles/Theory.html)).
 
+- `D + U` is ill-conditioned for any sample, which can affect posterior
+  probabilities and MAP selection. The check runs once per sample before
+  optimization. See
+  [`log_posteriori_of_gips()`](https://przechoj.github.io/gips/reference/log_posteriori_of_gips.md)
+  for the threshold.
+
 ## Possible algorithms to use as optimizers
 
 For an in-depth explanation, see in the
@@ -303,5 +309,5 @@ summary(g_map_BF)
 #>  67
 #> 
 #> Optimization time:
-#>  0.03316808 secs
+#>  0.02523661 secs
 ```

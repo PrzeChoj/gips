@@ -27,7 +27,11 @@ The logarithm of an unnormalized A Posteriori.
 It is calculated using [formulas (33) and (27) from
 references](https://arxiv.org/abs/2004.03503).
 
-If `Inf` or `NaN` is reached, it produces a warning.
+If `Inf` or `NaN` is reached, it produces a warning. A warning is also
+issued if `rcond(D + U) < sqrt(.Machine$double.eps)` for any sample.
+Here `D` is `D_matrix` and `U` is `S` times the effective sample size,
+reduced by one when the mean is estimated. The check rescales `D + U` to
+avoid numerical issues at extreme scales. The result is still returned.
 
 ## Multi-sample
 

@@ -61,19 +61,24 @@ validate_gips(g)
 - delta:
 
   A number, hyper-parameter of a Bayesian model. It has to be strictly
-  bigger than 1. See the **Hyperparameters** section below. For
-  multi-sample input, it can also be a numeric vector with one value per
-  matrix in `S`; see the **Multi-sample** section below.
+  bigger than 1. For extremely large `delta`, numerical cancellation may
+  make posterior comparisons and MAP selection unreliable. See the
+  **Hyperparameters** section below. For multi-sample input, it can also
+  be a numeric vector with one value per matrix in `S`; see the
+  **Multi-sample** section below.
 
 - D_matrix:
 
   Hyper-parameter of a Bayesian model. Either `NULL` (default), a
   symmetric, positive-definite matrix of the same size as `S` for
   single-sample input, or a list of such matrices (one per matrix in
-  `S`) for multi-sample input. List elements cannot be `NULL`. When
-  `NULL`, defaults are derived from the data separately for each sample.
-  For more details, see the **Hyperparameters** and **Multi-sample**
-  sections below.
+  `S`) for multi-sample input. List elements cannot be `NULL`. Each
+  matrix must pass the numerical positive-definiteness check described
+  in
+  [`logLik.gips()`](https://przechoj.github.io/gips/reference/logLik.gips.md).
+  When `NULL`, defaults are derived from the data separately for each
+  sample. For more details, see the **Hyperparameters** and
+  **Multi-sample** sections below.
 
 - was_mean_estimated:
 
@@ -297,6 +302,6 @@ summary(g_map)
 #>  67
 #> 
 #> Optimization time:
-#>  0.03286648 secs
+#>  0.02548146 secs
 plot(g_map, type = "both", logarithmic_x = TRUE)
 ```

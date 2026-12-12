@@ -1,6 +1,9 @@
 # Compare the posterior probabilities of 2 permutations
 
-Check which permutation is more likely and how much more likely.
+Check which permutation is more likely and how much more likely. As in
+[`log_posteriori_of_gips()`](https://przechoj.github.io/gips/reference/log_posteriori_of_gips.md),
+an ill-conditioned `D + U` triggers a warning because the posterior
+ratio may be inaccurate.
 
 ## Usage
 

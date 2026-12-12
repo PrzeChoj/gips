@@ -91,8 +91,10 @@ plot(
 
 - color:
 
-  Vector of colors to be used to plot lines. Only used for
-  `type %in% c("all", "best", "both", "n0")`.
+  For `type = "both"`, supply exactly two non-missing colors, first for
+  `"all"` and second for `"best"`. The default (`NULL`) uses
+  `c("red", "blue")`. For `"all"`, `"best"` and `"n0"`, only the first
+  color is used and defaults to `"red"`.
 
 - title_text:
 
