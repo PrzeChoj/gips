@@ -385,6 +385,14 @@ summary.gips <- function(object, ...) {
     if (df_chisq == 0) {
       likelihood_ratio_test_p_value <- NULL
     } else {
+      # Squaring the reciprocal condition number of chol(S) is exact in the
+      # 2-norm. Here it is a heuristic because rcond() uses the 1-norm.
+      if (rcond(chol_S, triangular = TRUE)^2 < sqrt(.Machine$double.eps)) {
+        rlang::warn(c(
+          "The empirical covariance matrix `S` appears ill-conditioned.",
+          "i" = "The likelihood-ratio test statistic and p-value may be numerically inaccurate."
+        ), class = "gips_ill_conditioned_lrt")
+      }
       likelihood_ratio_test_p_value <- pchisq(
         likelihood_ratio_test_statistics, df_chisq, lower.tail = FALSE
       )

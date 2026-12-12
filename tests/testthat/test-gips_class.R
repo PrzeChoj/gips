@@ -1023,6 +1023,25 @@ test_that("summary.gips() calculates the LRT from both covariance determinants",
   expect_null(identity_result$likelihood_ratio_test_p_value)
 })
 
+test_that("summary.gips() warns about an ill-conditioned S and retains the LRT results", {
+  S <- diag(c(1, 3, 1e-12))
+  g <- gips(S, 11, perm = "(1,2)")
+  expect_warning(result <- summary(g), class = "gips_ill_conditioned_lrt")
+
+  # The third variance cancels in the determinant ratio. The test has 2 df.
+  expected_statistic <- 10 * log(4 / 3)
+  expect_equal(result$likelihood_ratio_test_statistics, expected_statistic)
+  expect_equal(result$likelihood_ratio_test_p_value, exp(-expected_statistic / 2))
+  expect_true(result$MLE_available)
+})
+
+test_that("summary.gips() skips the conditioning warning when no LRT is performed", {
+  S <- diag(c(1, 3, 1e-12))
+  expect_silent(summary(gips(S, 11)))
+  expect_silent(summary(gips(S, 3, perm = "(1,2)")))
+  expect_silent(summary(gips(list(S, S), c(11, 11), perm = "(1,2)")))
+})
+
 test_that("summary.gips() preserves very small positive LRT p-values", {
   g <- gips(diag(c(1, 2, 3)), 300, perm = "(1,2,3)", was_mean_estimated = FALSE)
   result <- summary(g)
