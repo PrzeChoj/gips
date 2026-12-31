@@ -104,6 +104,42 @@ test_that("gips_perm shows an error for wrong input", {
   expect_error(gips_perm(g, 4), regexp = ", which in general is OK, but You also provided size = 4, which is different from attr")
 })
 
+test_that("gips_perm rejects an existing gips_perm object", {
+  p <- gips_perm("(1,2,3,4)", 4)
+  expect_error(
+    gips_perm(p, 4),
+    "already a `gips_perm`",
+    fixed = TRUE, class = "rlang_error"
+  )
+  expect_error(
+    gips_perm(p, 4),
+    "gips(..., perm = x)",
+    fixed = TRUE, class = "rlang_error"
+  )
+
+  p_other_size <- gips_perm("(1,2,3)", 5)
+  expect_error(
+    gips_perm(p_other_size, 5),
+    "already a `gips_perm`",
+    fixed = TRUE, class = "rlang_error"
+  )
+  expect_error(
+    gips_perm(p_other_size, 6),
+    "already a `gips_perm`",
+    fixed = TRUE, class = "rlang_error"
+  )
+
+  identity <- gips_perm("()", 4)
+  expect_error(
+    gips_perm(identity, 4),
+    "already a `gips_perm`",
+    fixed = TRUE, class = "rlang_error"
+  )
+
+  g <- gips(diag(4), 10, perm = p)
+  expect_identical(gips_perm(g, 4), p)
+})
+
 test_that("constructor works for empty permutations", {
   expect_equal(
     new_gips_perm(list(), 0),

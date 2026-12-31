@@ -74,6 +74,12 @@ gips_perm <- function(x, size) {
     }
     return(x[[1]])
   }
+  if (inherits(x, "gips_perm")) {
+    rlang::abort(c("There was a problem identified with provided argument:",
+      "i" = "The `x` argument is already a `gips_perm` object, so it can be used directly.",
+      "x" = "You provided an existing `gips_perm`. Pass it as is, for example `gips(..., perm = x)`."
+    ))
+  }
   if (!inherits(x, "permutation")) {
     if (is.matrix(x) && dim(x)[1] != 1) {
       x <- t(x) # matrix x has to be a row, not a column
