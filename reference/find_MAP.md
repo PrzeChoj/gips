@@ -309,5 +309,5 @@ summary(g_map_BF)
 #>  67
 #> 
 #> Optimization time:
-#>  0.02523661 secs
+#>  0.03239751 secs
 ```

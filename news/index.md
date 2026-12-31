@@ -35,6 +35,10 @@ reproduce the benchmark.
 
 #### Bugfixes
 
+- [`gips_perm()`](https://przechoj.github.io/gips/reference/gips_perm.md)
+  now raises an error when `x` is already a `gips_perm` object, instead
+  of silently returning a different permutation
+  ([\#127](https://github.com/PrzeChoj/gips/issues/127)).
 - Improved detection of numerically singular matrices and added warnings
   for ill-conditioned matrices in posterior calculations and
   likelihood-ratio tests. Fixed several issues with posterior
